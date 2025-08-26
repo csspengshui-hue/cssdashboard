@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Releases - My Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="global.css">
+    <style>
+            /* ========== VARIABEL CSS YANG DIPERLUKAN ========== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --success-gradient: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            --warning-gradient: linear-gradient(135deg, #f72585 0%, #7209b7 100%);
+            --info-gradient: linear-gradient(135deg, #4895ef 0%, #3f37c9 100%);
+        }
+
+        /* ========== PERBAIKAN UTAMA UNTUK LAYOUT ========== */
+        .main-content {
+            padding: var(--space-lg);
+            background-color: var(--bg-secondary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        /* ========== PERBAIKAN STATISTIC CARDS ========== */
+        .maintenance-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .maintenance-stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .maintenance-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .maintenance-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .maintenance-stat-card.completed::before {
+            background: var(--success-gradient);
+        }
+
+        .maintenance-stat-card.this-week::before {
+            background: var(--info-gradient);
+        }
+
+        .maintenance-stat-card.this-month::before {
+            background: var(--warning-gradient);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-md);
+        }
+
+        .stat-title {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.completed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-icon.this-week {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+
+        .stat-icon.this-month {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .stat-icon.average-time {
+            background-color: rgba(139, 92, 246, 0.1);
+            color: var(--purple);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+            line-height: 1;
+        }
+
+        .stat-description {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+        }
+
+        /* ========== PERBAIKAN CHART SECTION ========== */
+        .chart-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .chart-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .chart-container {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Custom styles for charts */
+        .custom-bar-chart {
+            display: flex;
+            height: 200px;
+            align-items: flex-end;
+            gap: 15px;
+            padding: 0 10px;
+            justify-content: space-around;
+        }
+        
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .bar {
+            width: 30px;
+            background: var(--primary-gradient);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+        }
+        
+        .bar-label {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .bar-value {
+            margin-bottom: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .custom-pie-chart {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        
+        .pie-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 50% 100%);
+            border-radius: 50%;
+            transform-origin: center;
+        }
+        
+        .pie-center {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .empty-chart {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-tertiary);
+            font-style: italic;
+        }
+
+        /* ========== PERBAIKAN FILTER SECTION ========== */
+        .maintenance-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            padding: var(--space-lg);
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .filter-group label {
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            padding: var(--space-sm) var(--space-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            height: 42px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* ========== PERBAIKAN ACTION BUTTONS ========== */
+        .maintenance-actions {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: var(--space-xs);
+            background: var(--bg-secondary);
+            padding: var(--space-xs);
+            border-radius: var(--radius-md);
+        }
+
+        .view-toggle .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .view-toggle .btn-icon.active,
+        .view-toggle .btn-icon:hover {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: var(--shadow-xs);
+        }
+
+        /* ========== PERBAIKAN TABLE ========== */
+        .activities-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-xl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin: 0;
+        }
+
+        .section-actions {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .maintenance-table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-lg);
+        }
+
+        .maintenance-table {
+            margin: 0;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 900px;
+        }
+
+        .maintenance-table th {
+            padding: var(--space-md) var(--space-lg);
+            background: var(--table-header-bg);
+            font-weight: var(--font-semibold);
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            font-size: var(--text-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+
+        .maintenance-table td {
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            vertical-align: middle;
+            line-height: 1.5;
+        }
+
+        .maintenance-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .maintenance-table tr:hover {
+            background-color: var(--hover-color);
+            transition: background-color var(--transition-fast);
+        }
+
+        /* Perbaikan untuk Priority Badges */
+        .priority-high, .priority-medium, .priority-low {
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            display: inline-block;
+            text-align: center;
+            min-width: 80px;
+            letter-spacing: 0.3px;
+        }
+
+        .priority-high {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .priority-medium {
+            background-color: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .priority-low {
+            background-color: var(--success-light);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* Perbaikan untuk Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: var(--space-xs);
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--text-sm);
+            padding: 0;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-icon.view {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+            opacity: 0.9;
+        }
+
+        /* ========== PERBAIKAN EMPTY STATE ========== */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-xl) var(--space-lg);
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border-color);
+            margin: var(--space-lg) 0;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--text-tertiary);
+            margin-bottom: var(--space-md);
+        }
+
+        .empty-state h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .empty-state p {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+
+        /* ========== PERBAIKAN PAGINATION ========== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+            padding: var(--space-md) 0;
+        }
+
+        .page-numbers {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            font-weight: var(--font-medium);
+        }
+
+        /* ========== PERBAIKAN MODAL ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: var(--z-modal);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(20px);
+            transition: transform var(--transition-normal);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: var(--text-xl);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            transition: background-color var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background-color: var(--hover-color);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: var(--space-lg);
+        }
+
+        .modal-footer {
+            padding: var(--space-lg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-sm);
+        }
+
+        /* Form input static (readonly) */
+        .form-input-static {
+            padding: var(--space-sm) 0;
+            color: var(--text-primary);
+            font-size: var(--text-sm);
+            line-height: var(--leading-normal);
+            min-height: 20px;
+        }
+
+        /* Time tracking styles */
+        .time-tracking {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+            background: var(--bg-secondary);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+        }
+
+        .time-track-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-xs) 0;
+        }
+
+        .time-track-label {
+            font-weight: var(--font-medium);
+            color: var(--text-secondary);
+        }
+
+        .time-track-value {
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== RESPONSIVE ADJUSTMENTS ========== */
+        @media (max-width: 1024px) {
+            .chart-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .maintenance-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: var(--space-md);
+            }
+            
+            .header {
+                padding: var(--space-md);
+            }
+            
+            .maintenance-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .maintenance-filters {
+                grid-template-columns: 1fr;
+            }
+            
+            .maintenance-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .view-toggle {
+                align-self: center;
+            }
+            
+            .maintenance-table th, 
+            .maintenance-table td {
+                padding: var(--space-sm) var(--space-md);
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-sm);
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-sm);
+            }
+            
+            .chart-header .filter-select {
+                width: 100%;
+            }
+            
+            .custom-bar-chart {
+                gap: 8px;
+            }
+            
+            .bar {
+                width: 20px;
+            }
+            
+            .bar-label {
+                font-size: 10px;
+            }
+            
+            .custom-pie-chart {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .pie-center {
+                width: 50px;
+                height: 50px;
+                font-size: var(--text-xs);
+            }
+            
+            .modal {
+                width: 95%;
+                margin: var(--space-md);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .maintenance-table {
+                min-width: 100%;
+            }
+            
+            .maintenance-table th:nth-child(3),
+            .maintenance-table td:nth-child(3),
+            .maintenance-table th:nth-child(6),
+            .maintenance-table td:nth-child(6) {
+                display: none;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                gap: var(--space-sm);
+            }
+        }
+
+        /* Custom scrollbar for table container */
+        .maintenance-table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .maintenance-table-container::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: var(--radius-full);
+        }
+
+        .maintenance-table-container::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: var(--radius-full);
+        }
+
+        .maintenance-table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
+
+        /* Hover effects for table rows */
+        .maintenance-table tr {
+            transition: background-color var(--transition-fast), transform var(--transition-fast);
+        }
+
+        .maintenance-table tr:hover {
+            background-color: var(--hover-color);
+            transform: translateX(4px);
+        }
+
+        /* Improved focus states for accessibility */
+        .btn-icon:focus,
+        .filter-select:focus,
+        .modal-close:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+   
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div id="notificationContainer"></div>
+            <button class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1><i class="fas fa-rocket"></i> Releases & New Features</h1>
+            
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search releases..." id="dashboardSearch">
+                </div>
+                
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <div class="notification-badge" id="notificationCount">0</div>
+                </div>
+                
+                <div class="user-profile">
+                    <img class="profile-img" src="https://iili.io/Fpiva7S.png" alt="Profile">
+                    <div class="user-info">
+                        <h4>Bang Pengshui</h4>
+                        <p>Customer Service Support</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Overview -->
+        <div class="stats-container fade-in">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(67, 97, 238, 0.1); color: #4361ee;">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalReleases">0</h3>
+                    <p>Total Releases</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(76, 201, 240, 0.1); color: #4cc9f0;">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="inProgress">0</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(72, 149, 239, 0.1); color: #4895ef;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="completed">0</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(247, 37, 133, 0.1); color: #f72585;">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="delayed">0</h3>
+                    <p>Delayed</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions fade-in">
+            <div class="quick-action-btn" id="quickAdd">
+                <i class="fas fa-plus"></i>
+                <span>New Release</span>
+            </div>
+            <div class="quick-action-btn" id="quickPlan">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Plan Release</span>
+            </div>
+            <div class="quick-action-btn" id="quickReport">
+                <i class="fas fa-chart-pie"></i>
+                <span>Generate Report</span>
+            </div>
+            <div class="quick-action-btn" id="quickExport">
+                <i class="fas fa-file-export"></i>
+                <span>Export Data</span>
+            </div>
+        </div>
+        
+        <!-- Filter Panel -->
+        <div class="filter-panel fade-in">
+            <div class="filter-header">
+                <h3 class="filter-title">Filter Releases</h3>
+                <div>
+                    <button class="filter-reset" id="resetFilters">
+                        <i class="fas fa-sync-alt"></i> Reset Filters
+                    </button>
+                    <button class="filter-reset" id="toggleAdvancedFilters" style="margin-left: 10px;">
+                        <i class="fas fa-sliders-h"></i> Advanced Filters
+                    </button>
+                </div>
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="planned">Planned</option>
+                        <option value="development">In Development</option>
+                        <option value="testing">Testing</option>
+                        <option value="released">Released</option>
+                        <option value="delayed">Delayed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Feature Type</label>
+                    <select class="filter-select" id="featureFilter">
+                        <option value="">All Features</option>
+                        <option value="ui">UI/UX Improvement</option>
+                        <option value="backend">Backend Enhancement</option>
+                        <option value="security">Security Update</option>
+                        <option value="integration">Third-party Integration</option>
+                        <option value="performance">Performance Optimization</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Priority</label>
+                    <select class="filter-select" id="priorityFilter">
+                        <option value="">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Release Date</label>
+                    <input type="date" class="filter-input" id="dateFilter">
+                </div>
+            </div>
+            
+            <!-- Advanced Filters -->
+            <div class="advanced-filter" id="advancedFilters">
+                <div class="filter-header">
+                    <h3 class="filter-title">Advanced Filters</h3>
+                </div>
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label class="filter-label">Progress Range</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="number" class="filter-input" id="progressMin" min="0" max="100" placeholder="Min">
+                            <span>-</span>
+                            <input type="number" class="filter-input" id="progressMax" min="0" max="100" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Date Range</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="date" class="filter-input" id="dateFrom" placeholder="From">
+                            <input type="date" class="filter-input" id="dateTo" placeholder="To">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Sort By</label>
+                        <select class="filter-select" id="sortBy">
+                            <option value="date">Release Date</option>
+                            <option value="priority">Priority</option>
+                            <option value="progress">Progress</option>
+                            <option value="title">Title</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Order</label>
+                        <select class="filter-select" id="sortOrder">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Releases Section -->
+        <div class="reports-section fade-in">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-list"></i> Upcoming Releases</h2>
+                <div class="section-actions">
+                    <div class="view-toggle">
+                        <button class="view-toggle-btn active" id="gridViewBtn" title="Grid View">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="view-toggle-btn" id="listViewBtn" title="List View">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        <button class="view-toggle-btn" id="timelineViewBtn" title="Timeline View">
+                            <i class="fas fa-stream"></i>
+                        </button>
+                        <button class="view-toggle-btn" id="calendarViewBtn" title="Calendar View">
+                            <i class="fas fa-calendar"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-outline" id="refreshReleases">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-primary" id="addReleaseBtn">
+                        <i class="fas fa-plus"></i> New Release
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Grid View -->
+            <div class="releases-grid" id="releasesGrid">
+                <!-- Releases will be loaded dynamically -->
+            </div>
+            
+            <!-- List View -->
+            <div class="list-view" id="listView" style="display: none;">
+                <!-- List view will be loaded dynamically -->
+            </div>
+            
+            <!-- Timeline View -->
+            <div class="timeline-view" id="timelineView">
+                <!-- Timeline will be loaded dynamically -->
+            </div>
+            
+            <!-- Calendar View -->
+            <div class="calendar-view" id="calendarView">
+                <div class="calendar-header">
+                    <h3 id="calendarMonth">November 2023</h3>
+                    <div class="calendar-nav">
+                        <button class="btn btn-outline btn-sm" id="prevMonth">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="todayBtn">
+                            Today
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="nextMonth">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be loaded dynamically -->
+                </div>
+            </div>
+            
+            <div id="noReleases" class="empty-state" style="display: none;">
+                <i class="fas fa-inbox"></i>
+                <h3>No Releases Found</h3>
+                <p>There are no releases matching your criteria. Try adjusting your filters or create a new release.</p>
+                <button class="btn btn-primary" id="addFirstRelease">
+                    <i class="fas fa-plus"></i> Schedule Your First Release
+                </button>
+            </div>
+        </div>
+        
+        <!-- Add Release Modal -->
+        <div class="modal-overlay" id="addReleaseModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fas fa-plus"></i> Schedule New Release</h3>
+                    <button class="modal-close" id="closeAddModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="releaseForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Release Title</label>
+                                <input type="text" class="form-input" id="releaseTitle" required placeholder="Enter release title">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Feature Type</label>
+                                <select class="form-select" id="reaseFeature" required>
+                                    <option value="">Panel Fitur</option>
+                                    <option value="ui">Membersite Fitur</option>
+                                    <option value="backend">Backend Enhancement</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="releasePriority" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Release Date</label>
+                                <input type="date" class="form-input" id="releaseDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Progress (%)</label>
+                                <input type="range" class="form-input" id="releaseProgress" min="0" max="100" value="0" required>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>0%</span>
+                                    <span id="progressValue">0%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-textarea" id="releaseDescription" rows="5" required placeholder="Describe the release details and features..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="cancelAddRelease">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="btn btn-primary" id="submitRelease">
+                        <i class="fas fa-save"></i> Schedule Release
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Release Modal -->
+        <div class="modal-overlay" id="editReleaseModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fas fa-edit"></i> Edit Release</h3>
+                    <button class="modal-close" id="closeEditModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="editReleaseForm">
+                        <input type="hidden" id="editReleaseId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Release Title</label>
+                                <input type="text" class="form-input" id="editReleaseTitle" required placeholder="Enter release title">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Feature Type</label>
+                                <select class="form-select" id="editReleaseFeature" required>
+                                    <option value="">Panel Fitur</option>
+                                    <option value="ui">Membersite Fitur</option>
+                                    <option value="backend">Backend Enhancement</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="editReleasePriority" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Version</label>
+                                <input type="text" class="form-input" id="editReleaseVersion" required placeholder="e.g., v2.1.0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Release Date</label>
+                                <input type="date" class="form-input" id="editReleaseDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Progress (%)</label>
+                                <input type="range" class="form-input" id="editReleaseProgress" min="0" max="100" required>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>0%</span>
+                                    <span id="editProgressValue">0%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Team Members</label>
+                                <select class="form-select" id="editReleaseTeam" multiple>
+                                    <option value="user1">John Doe</option>
+                                    <option value="user2">Jane Smith</option>
+                                    <option value="user3">Robert Johnson</option>
+                                    <option value="user4">Sarah Williams</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-textarea" id="editReleaseDescription" rows="5" required placeholder="Describe the release details and features..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="cancelEditRelease">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="btn btn-primary" id="updateRelease">
+                        <i class="fas fa-save"></i> Update Release
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Release Details Modal -->
+        <div class="modal-overlay" id="releaseModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fas fa-rocket"></i> Release Details</h3>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="report-details">
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Release ID</div>
+                            <div class="report-detail-value" id="detailReleaseId"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Status</div>
+                            <div class="report-detail-value" id="detailReleaseStatus"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Feature Type</div>
+                            <div class="report-detail-value" id="detailReleaseFeature"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Priority</div>
+                            <div class="report-detail-value" id="detailReleasePriority"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Version</div>
+                            <div class="report-detail-value" id="detailReleaseVersion"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Date Created</div>
+                            <div class="report-detail-value" id="detailReleaseDateCreated"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Release Date</div>
+                            <div class="report-detail-value" id="detailReleaseDate"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Progress</div>
+                            <div class="report-detail-value" id="detailReleaseProgress"></div>
+                        </div>
+                        <div class="report-detail-item">
+                            <div class="report-detail-label">Team Members</div>
+                            <div class="report-detail-value" id="detailReleaseTeam"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-description">
+                        <h4>Description</h4>
+                        <div id="detailReleaseDescription"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="closeModalBtn">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                    <button class="btn btn-edit" id="editReleaseBtn">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-danger" id="deleteReleaseBtn">
+                        <i class="fas fa-trash"></i> Delete Release
+                    </button>
+                    <button class="btn btn-success" id="markReleasedBtn">
+                        <i class="fas fa-check"></i> Mark as Released
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="sidebar-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="user-profile.js"></script>
+<script src="notifications.js"></script>
+   <script>
+    // Current view state
+    let currentView = 'grid';
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    
+    // Initialize date pickers
+    document.addEventListener('DOMContentLoaded', function() {
+        // Hapus inisialisasi data sample otomatis
+        // Pindahkan ke bagian akhir file
+        
+        // Initialize any date pickers if needed
+        if (typeof flatpickr !== 'undefined') {
+            flatpickr("#releaseDate", {
+                dateFormat: "Y-m-d",
+                minDate: "today"
+            });
+            
+            flatpickr("#editReleaseDate", {
+                dateFormat: "Y-m-d"
+            });
+            
+            flatpickr("#dateFrom, #dateTo", {
+                dateFormat: "Y-m-d"
+            });
+        }
+        
+        // Progress slider functionality
+        const progressSlider = document.getElementById('releaseProgress');
+        const progressValue = document.getElementById('progressValue');
+        
+        if (progressSlider) {
+            progressSlider.addEventListener('input', function() {
+                progressValue.textContent = this.value + '%';
+            });
+        }
+        
+        const editProgressSlider = document.getElementById('editReleaseProgress');
+        const editProgressValue = document.getElementById('editProgressValue');
+        
+        if (editProgressSlider) {
+            editProgressSlider.addEventListener('input', function() {
+                editProgressValue.textContent = this.value + '%';
+            });
+        }
+    });
+
+    // Fungsi untuk menampilkan toast notification
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        toastMessage.textContent = message;
+        
+        // Reset classes
+        toast.className = 'toast';
+        
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.add('success');
+        }
+        
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Fungsi untuk menghasilkan ID unik
+    function generateId() {
+        return 'RL-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    }
+
+    // Fungsi untuk memformat tanggal
+    function formatDate(date) {
+        const d = new Date(date);
+        return d.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+    }
+
+    // Fungsi untuk mendapatkan semua release dari localStorage
+    function getReleases() {
+        const releases = localStorage.getItem('featureReleases');
+        return releases ? JSON.parse(releases) : [];
+    }
+
+    // Fungsi untuk menyimpan release ke localStorage
+    function saveReleases(releases) {
+        localStorage.setItem('featureReleases', JSON.stringify(releases));
+    }
+
+    // Fungsi untuk memperbarui badge count
+    function updateBadgeCounts() {
+        const releases = getReleases();
+        const upcomingReleases = releases.filter(release => 
+            release.status !== 'released' && new Date(release.releaseDate) >= new Date()
+        );
+        
+        // Update notification badge
+        document.getElementById('notificationCount').textContent = upcomingReleases.length;
+    }
+
+    // Fungsi untuk mengupdate statistik
+    function updateStats() {
+        const releases = getReleases();
+        
+        const total = releases.length;
+        const inProgress = releases.filter(r => 
+            r.status === 'development' || r.status === 'testing').length;
+        const completed = releases.filter(r => r.status === 'released').length;
+        const delayed = releases.filter(r => r.status === 'delayed').length;
+        
+        document.getElementById('totalReleases').textContent = total;
+        document.getElementById('inProgress').textContent = inProgress;
+        document.getElementById('completed').textContent = completed;
+        document.getElementById('delayed').textContent = delayed;
+    }
+
+    // Fungsi untuk menambahkan release baru
+    function addNewRelease(releaseData) {
+        const releases = getReleases();
+        const newRelease = {
+            id: generateId(),
+            title: releaseData.title,
+            featureType: releaseData.featureType,
+            status: releaseData.status,
+            priority: releaseData.priority,
+            version: releaseData.version,
+            releaseDate: releaseData.releaseDate,
+            progress: parseInt(releaseData.progress),
+            description: releaseData.description,
+            team: releaseData.team || [],
+            dateCreated: new Date().toISOString()
+        };
+        
+        releases.push(newRelease);
+        saveReleases(releases);
+        updateBadgeCounts();
+        updateStats();
+        return newRelease;
+    }
+
+    // Fungsi untuk menghapus release
+    function deleteRelease(releaseId) {
+        const releases = getReleases();
+        const updatedReleases = releases.filter(release => release.id !== releaseId);
+        saveReleases(updatedReleases);
+        updateBadgeCounts();
+        updateStats();
+        return true;
+    }
+
+    // Fungsi untuk memindahkan release to status released
+    function markReleaseAsReleased(releaseId) {
+        const releases = getReleases();
+        const releaseIndex = releases.findIndex(release => release.id === releaseId);
+        
+        if (releaseIndex === -1) {
+            showToast('Release not found!', true);
+            return false;
+        }
+        
+        // Update status dan progress
+        releases[releaseIndex].status = 'released';
+        releases[releaseIndex].progress = 100;
+        
+        // Simpan perubahan
+        saveReleases(releases);
+        updateBadgeCounts();
+        updateStats();
+        
+        showToast('Release marked as completed!');
+        return true;
+    }
+
+    // Fungsi untuk membuka modal edit
+    function openEditModal(releaseId) {
+        const releases = getReleases();
+        const release = releases.find(r => r.id === releaseId);
+        
+        if (!release) {
+            showToast('Release not found!', true);
+            return;
+        }
+        
+        // Isi form dengan data release
+        document.getElementById('editReleaseId').value = release.id;
+        document.getElementById('editReleaseTitle').value = release.title;
+        document.getElementById('editReleaseFeature').value = release.featureType;
+        document.getElementById('editReleaseStatus').value = release.status;
+        document.getElementById('editReleasePriority').value = release.priority;
+        document.getElementById('editReleaseVersion').value = release.version;
+        document.getElementById('editReleaseDate').value = release.releaseDate;
+        document.getElementById('editReleaseProgress').value = release.progress;
+        document.getElementById('editProgressValue').textContent = release.progress + '%';
+        document.getElementById('editReleaseDescription').value = release.description;
+        
+        // Set team members if available
+        if (release.team) {
+            const teamSelect = document.getElementById('editReleaseTeam');
+            Array.from(teamSelect.options).forEach(option => {
+                option.selected = release.team.includes(option.value);
+            });
+        }
+        
+        // Tampilkan modal
+        const editReleaseModal = document.getElementById('editReleaseModal');
+        editReleaseModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Fungsi untuk memperbarui release
+    function updateRelease() {
+        const releaseId = document.getElementById('editReleaseId').value;
+        const title = document.getElementById('editReleaseTitle').value;
+        const featureType = document.getElementById('editReleaseFeature').value;
+        const status = document.getElementById('editReleaseStatus').value;
+        const priority = document.getElementById('editReleasePriority').value;
+        const version = document.getElementById('editReleaseVersion').value;
+        const releaseDate = document.getElementById('editReleaseDate').value;
+        const progress = document.getElementById('editReleaseProgress').value;
+        const description = document.getElementById('editReleaseDescription').value;
+        
+        // Get selected team members
+        const teamSelect = document.getElementById('editReleaseTeam');
+        const team = Array.from(teamSelect.selectedOptions).map(option => option.value);
+        
+        if (!title || !featureType || !status || !priority || !version || !releaseDate || !progress || !description) {
+            showToast('Please fill in all fields!', true);
+            return;
+        }
+        
+        const releases = getReleases();
+        const releaseIndex = releases.findIndex(r => r.id === releaseId);
+        
+        if (releaseIndex === -1) {
+            showToast('Release not found!', true);
+            return;
+        }
+        
+        // Perbarui data release
+        releases[releaseIndex] = {
+            ...releases[releaseIndex],
+            title,
+            featureType,
+            status,
+            priority,
+            version,
+            releaseDate,
+            progress: parseInt(progress),
+            description,
+            team
+        };
+        
+        // Simpan perubahan
+        saveReleases(releases);
+        
+        showToast('Release updated successfully!');
+        
+        // Tutup modal
+        closeEditModal();
+        
+        // Perbarui tampilan
+        renderReleases();
+        updateBadgeCounts();
+        updateStats();
+    }
+
+    // Fungsi untuk menampilkan detail release
+    function showReleaseDetails(releaseId) {
+        const releases = getReleases();
+        const release = releases.find(r => r.id === releaseId);
+        
+        if (!release) {
+            showToast('Release not found!', true);
+            return;
+        }
+        
+        // Isi detail modal dengan data release
+        document.getElementById('detailReleaseId').textContent = release.id;
+        document.getElementById('detailReleaseStatus').innerHTML = `<span class="status-badge status-${release.status}">${release.status}</span>`;
+        document.getElementById('detailReleaseFeature').textContent = release.featureType;
+        document.getElementById('detailReleasePriority').innerHTML = `<span class="priority-badge priority-${release.priority}">${release.priority}</span>`;
+        document.getElementById('detailReleaseVersion').textContent = release.version;
+        document.getElementById('detailReleaseDateCreated').textContent = formatDate(release.dateCreated);
+        document.getElementById('detailReleaseDate').textContent = formatDate(release.releaseDate);
+        document.getElementById('detailReleaseProgress').innerHTML = `
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${release.progress}%;"></div>
+            </div>
+            <span>${release.progress}%</span>
+        `;
+        document.getElementById('detailReleaseTeam').textContent = release.team.join(', ') || 'No team assigned';
+        document.getElementById('detailReleaseDescription').textContent = release.description;
+        
+        // Tampilkan atau sembunyikan tombol berdasarkan status
+        const markReleasedBtn = document.getElementById('markReleasedBtn');
+        if (release.status === 'released') {
+            markReleasedBtn.style.display = 'none';
+        } else {
+            markReleasedBtn.style.display = 'inline-block';
+        }
+        
+        // Tampilkan modal
+        const releaseModal = document.getElementById('releaseModal');
+        releaseModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Set event listeners untuk tombol di modal
+        document.getElementById('editReleaseBtn').onclick = () => {
+            closeModal();
+            openEditModal(releaseId);
+        };
+        
+        document.getElementById('deleteReleaseBtn').onclick = () => {
+            if (confirm('Are you sure you want to delete this release?')) {
+                deleteRelease(releaseId);
+                closeModal();
+                renderReleases();
+                showToast('Release deleted successfully!');
+            }
+        };
+        
+        document.getElementById('markReleasedBtn').onclick = () => {
+            if (markReleaseAsReleased(releaseId)) {
+                closeModal();
+                renderReleases();
+            }
+        };
+    }
+
+    // Fungsi untuk menutup modal
+    function closeModal() {
+        const modals = document.querySelectorAll('.modal-overlay');
+        modals.forEach(modal => {
+            modal.classList.remove('active');
+        });
+        document.body.style.overflow = 'auto';
+    }
+
+    // Fungsi untuk menutup modal edit
+    function closeEditModal() {
+        const editReleaseModal = document.getElementById('editReleaseModal');
+        editReleaseModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Fungsi untuk merender release dalam grid view
+    function renderGridReleases(releases) {
+        const releasesGrid = document.getElementById('releasesGrid');
+        
+        if (releases.length === 0) {
+            document.getElementById('noReleases').style.display = 'block';
+            releasesGrid.innerHTML = '';
+            return;
+        }
+        
+        document.getElementById('noReleases').style.display = 'none';
+        
+        releasesGrid.innerHTML = releases.map(release => `
+            <div class="card release-card" data-id="${release.id}">
+                <div class="card-header">
+                    <h3 class="card-title">${release.title}</h3>
+                    <div class="card-actions">
+                        <button class="btn-icon" title="Edit" onclick="openEditModal('${release.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon" title="Delete" onclick="if(confirm('Are you sure?')) { deleteRelease('${release.id}'); renderReleases(); }">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="release-meta">
+                        <div class="release-id">${release.id}</div>
+                        <div class="release-version">${release.version}</div>
+                        <span class="status-badge status-${release.status}">${release.status}</span>
+                        <span class="priority-badge priority-${release.priority}">${release.priority}</span>
+                    </div>
+                    <p class="release-description">${release.description.substring(0, 100)}${release.description.length > 100 ? '...' : ''}</p>
+                    <div class="release-progress">
+                        <div class="progress-info">
+                            <span>Progress</span>
+                            <span>${release.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${release.progress}%;"></div>
+                        </div>
+                    </div>
+                    <div class="release-dates">
+                        <div class="release-date">
+                            <i class="fas fa-calendar"></i>
+                            ${formatDate(release.releaseDate)}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-outline btn-sm" onclick="showReleaseDetails('${release.id}')">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Fungsi untuk merender release dalam list view
+    function renderListReleases(releases) {
+        const listView = document.getElementById('listView');
+        
+        if (releases.length === 0) {
+            listView.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><h3>No Releases Found</h3></div>';
+            return;
+        }
+        
+        listView.innerHTML = `
+            <div class="list-view-header">
+                <div>Title</div>
+                <div>Version</div>
+                <div>Status</div>
+                <div>Priority</div>
+                <div>Release Date</div>
+                <div>Progress</div>
+                <div>Actions</div>
+            </div>
+            ${releases.map(release => `
+                <div class="list-view-item" data-id="${release.id}">
+                    <div class="list-view-cell">
+                        <div class="list-view-title">${release.title}</div>
+                        <div class="list-view-id">${release.id}</div>
+                    </div>
+                    <div class="list-view-cell">${release.version}</div>
+                    <div class="list-view-cell">
+                        <span class="status-badge status-${release.status}">${release.status}</span>
+                    </div>
+                    <div class="list-view-cell">
+                        <span class="priority-badge priority-${release.priority}">${release.priority}</span>
+                    </div>
+                    <div class="list-view-cell">${formatDate(release.releaseDate)}</div>
+                    <div class="list-view-cell">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${release.progress}%;"></div>
+                        </div>
+                        <span>${release.progress}%</span>
+                    </div>
+                    <div class="list-view-cell">
+                        <div class="list-view-actions">
+                            <button class="btn-icon" title="View Details" onclick="showReleaseDetails('${release.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" title="Edit" onclick="openEditModal('${release.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon" title="Delete" onclick="if(confirm('Are you sure?')) { deleteRelease('${release.id}'); renderReleases(); }">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    // Fungsi untuk merender release dalam timeline view
+    function renderTimelineReleases(releases) {
+        const timelineView = document.getElementById('timelineView');
+        
+        if (releases.length === 0) {
+            timelineView.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><h3>No Releases Found</h3></div>';
+            return;
+        }
+        
+        // Urutkan berdasarkan tanggal
+        releases.sort((a, b) => new Date(a.releaseDate) - new Date(b.releaseDate));
+        
+        timelineView.innerHTML = releases.map(release => `
+            <div class="timeline-item" data-id="${release.id}">
+                <div class="timeline-dot"></div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">${release.title}</h3>
+                        <div class="card-actions">
+                            <button class="btn-icon" title="View Details" onclick="showReleaseDetails('${release.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="release-meta">
+                            <div class="release-version">${release.version}</div>
+                            <span class="status-badge status-${release.status}">${release.status}</span>
+                            <span class="priority-badge priority-${release.priority}">${release.priority}</span>
+                        </div>
+                        <p class="release-description">${release.description.substring(0, 100)}${release.description.length > 100 ? '...' : ''}</p>
+                        <div class="release-progress">
+                            <div class="progress-info">
+                                <span>Progress</span>
+                                <span>${release.progress}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${release.progress}%;"></div>
+                            </div>
+                        </div>
+                        <div class="release-dates">
+                            <div class="release-date">
+                                <i class="fas fa-calendar"></i>
+                                ${formatDate(release.releaseDate)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Fungsi untuk merender calendar view
+    function renderCalendarView() {
+        const calendarGrid = document.getElementById('calendarGrid');
+        const calendarMonth = document.getElementById('calendarMonth');
+        
+        // Set month name
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        calendarMonth.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        
+        // Get first day of month and number of days
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        // Get releases for this month
+        const releases = getReleases();
+        const monthReleases = releases.filter(release => {
+            const releaseDate = new Date(release.releaseDate);
+            return releaseDate.getMonth() === currentMonth && 
+                   releaseDate.getFullYear() === currentYear;
+        });
+        
+        // Generate calendar header (days of week)
+        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let calendarHTML = '';
+        
+        // Add day headers
+        daysOfWeek.forEach(day => {
+            calendarHTML += `<div class="calendar-day-header">${day}</div>`;
+        });
+        
+        // Add empty cells for days before the first day of the month
+        for (let i = 0; i < firstDay; i++) {
+            calendarHTML += `<div class="calendar-day"></div>`;
+        }
+        
+        // Add cells for each day of the month
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayReleases = monthReleases.filter(release => {
+                const releaseDate = new Date(release.releaseDate);
+                return releaseDate.getDate() === day;
+            });
+            
+            calendarHTML += `
+                <div class="calendar-day">
+                    <div class="calendar-date">${day}</div>
+                    ${dayReleases.map(release => `
+                        <div class="calendar-event" onclick="showReleaseDetails('${release.id}')">
+                            ${release.title}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        calendarGrid.innerHTML = calendarHTML;
+    }
+
+    // Fungsi utama untuk merender releases berdasarkan view yang aktif
+    function renderReleases() {
+        let releases = getReleases();
+        
+        // Apply filters
+        const statusFilter = document.getElementById('statusFilter').value;
+        const featureFilter = document.getElementById('featureFilter').value;
+        const priorityFilter = document.getElementById('priorityFilter').value;
+        const dateFilter = document.getElementById('dateFilter').value;
+        
+        if (statusFilter) {
+            releases = releases.filter(release => release.status === statusFilter);
+        }
+        
+        if (featureFilter) {
+            releases = releases.filter(release => release.featureType === featureFilter);
+        }
+        
+        if (priorityFilter) {
+            releases = releases.filter(release => release.priority === priorityFilter);
+        }
+        
+        if (dateFilter) {
+            releases = releases.filter(release => release.releaseDate === dateFilter);
+        }
+        
+        // Apply advanced filters if visible
+        const advancedFilters = document.getElementById('advancedFilters');
+        if (advancedFilters.style.display === 'block') {
+            const progressMin = document.getElementById('progressMin').value;
+            const progressMax = document.getElementById('progressMax').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            const sortBy = document.getElementById('sortBy').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            
+            if (progressMin) {
+                releases = releases.filter(release => release.progress >= parseInt(progressMin));
+            }
+            
+            if (progressMax) {
+                releases = releases.filter(release => release.progress <= parseInt(progressMax));
+            }
+            
+            if (dateFrom) {
+                releases = releases.filter(release => new Date(release.releaseDate) >= new Date(dateFrom));
+            }
+            
+            if (dateTo) {
+                releases = releases.filter(release => new Date(release.releaseDate) <= new Date(dateTo));
+            }
+            
+            // Sort releases
+            releases.sort((a, b) => {
+                let valueA, valueB;
+                
+                switch (sortBy) {
+                    case 'date':
+                        valueA = new Date(a.releaseDate);
+                        valueB = new Date(b.releaseDate);
+                        break;
+                    case 'priority':
+                        const priorityValues = { high: 3, medium: 2, low: 1 };
+                        valueA = priorityValues[a.priority] || 0;
+                        valueB = priorityValues[b.priority] || 0;
+                        break;
+                    case 'progress':
+                        valueA = a.progress;
+                        valueB = b.progress;
+                        break;
+                    case 'title':
+                        valueA = a.title.toLowerCase();
+                        valueB = b.title.toLowerCase();
+                        break;
+                    default:
+                        valueA = a.title.toLowerCase();
+                        valueB = b.title.toLowerCase();
+                }
+                
+                if (sortOrder === 'asc') {
+                    return valueA > valueB ? 1 : -1;
+                } else {
+                    return valueA < valueB ? 1 : -1;
+                }
+            });
+        }
+        
+        // Render based on current view
+        switch (currentView) {
+            case 'grid':
+                renderGridReleases(releases);
+                document.getElementById('listView').style.display = 'none';
+                document.getElementById('timelineView').style.display = 'none';
+                document.getElementById('calendarView').style.display = 'none';
+                document.getElementById('releasesGrid').style.display = 'grid';
+                break;
+            case 'list':
+                renderListReleases(releases);
+                document.getElementById('releasesGrid').style.display = 'none';
+                document.getElementById('timelineView').style.display = 'none';
+                document.getElementById('calendarView').style.display = 'none';
+                document.getElementById('listView').style.display = 'block';
+                break;
+            case 'timeline':
+                renderTimelineReleases(releases);
+                document.getElementById('releasesGrid').style.display = 'none';
+                document.getElementById('listView').style.display = 'none';
+                document.getElementById('calendarView').style.display = 'none';
+                document.getElementById('timelineView').style.display = 'block';
+                break;
+            case 'calendar':
+                renderCalendarView();
+                document.getElementById('releasesGrid').style.display = 'none';
+                document.getElementById('listView').style.display = 'none';
+                document.getElementById('timelineView').style.display = 'none';
+                document.getElementById('calendarView').style.display = 'block';
+                break;
+        }
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize
+        updateBadgeCounts();
+        updateStats();
+        renderReleases();
+        
+        // View toggle buttons
+        document.getElementById('gridViewBtn').addEventListener('click', function() {
+            currentView = 'grid';
+            updateViewButtons();
+            renderReleases();
+        });
+        
+        document.getElementById('listViewBtn').addEventListener('click', function() {
+            currentView = 'list';
+            updateViewButtons();
+            renderReleases();
+        });
+        
+        document.getElementById('timelineViewBtn').addEventListener('click', function() {
+            currentView = 'timeline';
+            updateViewButtons();
+            renderReleases();
+        });
+        
+        document.getElementById('calendarViewBtn').addEventListener('click', function() {
+            currentView = 'calendar';
+            updateViewButtons();
+            renderReleases();
+        });
+        
+        function updateViewButtons() {
+            const buttons = document.querySelectorAll('.view-toggle-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            switch (currentView) {
+                case 'grid':
+                    document.getElementById('gridViewBtn').classList.add('active');
+                    break;
+                case 'list':
+                    document.getElementById('listViewBtn').classList.add('active');
+                    break;
+                case 'timeline':
+                    document.getElementById('timelineViewBtn').classList.add('active');
+                    break;
+                case 'calendar':
+                    document.getElementById('calendarViewBtn').classList.add('active');
+                    break;
+            }
+        }
+        
+        // Filter events
+        document.getElementById('statusFilter').addEventListener('change', renderReleases);
+        document.getElementById('featureFilter').addEventListener('change', renderReleases);
+        document.getElementById('priorityFilter').addEventListener('change', renderReleases);
+        document.getElementById('dateFilter').addEventListener('change', renderReleases);
+        
+        // Reset filters
+        document.getElementById('resetFilters').addEventListener('click', function() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('featureFilter').value = '';
+            document.getElementById('priorityFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            
+            // Reset advanced filters
+            document.getElementById('progressMin').value = '';
+            document.getElementById('progressMax').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('sortBy').value = 'date';
+            document.getElementById('sortOrder').value = 'asc';
+            
+            renderReleases();
+        });
+        
+        // Toggle advanced filters
+        document.getElementById('toggleAdvancedFilters').addEventListener('click', function() {
+            const advancedFilters = document.getElementById('advancedFilters');
+            if (advancedFilters.style.display === 'block') {
+                advancedFilters.style.display = 'none';
+            } else {
+                advancedFilters.style.display = 'block';
+            }
+        });
+        
+        // Apply advanced filters
+        document.getElementById('progressMin').addEventListener('change', renderReleases);
+        document.getElementById('progressMax').addEventListener('change', renderReleases);
+        document.getElementById('dateFrom').addEventListener('change', renderReleases);
+        document.getElementById('dateTo').addEventListener('change', renderReleases);
+        document.getElementById('sortBy').addEventListener('change', renderReleases);
+        document.getElementById('sortOrder').addEventListener('change', renderReleases);
+        
+        // Add release modal
+        document.getElementById('addReleaseBtn').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        document.getElementById('quickAdd').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        document.getElementById('closeAddModal').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        document.getElementById('cancelAddRelease').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        document.getElementById('submitRelease').addEventListener('click', function() {
+            const title = document.getElementById('releaseTitle').value;
+            const featureType = document.getElementById('releaseFeature').value;
+            const status = document.getElementById('releaseStatus').value;
+            const priority = document.getElementById('releasePriority').value;
+            const version = document.getElementById('releaseVersion').value;
+            const releaseDate = document.getElementById('releaseDate').value;
+            const progress = document.getElementById('releaseProgress').value;
+            const description = document.getElementById('releaseDescription').value;
+            
+            // Get selected team members
+            const teamSelect = document.getElementById('releaseTeam');
+            const team = Array.from(teamSelect.selectedOptions).map(option => option.value);
+            
+            if (!title || !featureType || !status || !priority || !version || !releaseDate || !progress || !description) {
+                showToast('Please fill in all fields!', true);
+                return;
+            }
+            
+            const newRelease = addNewRelease({
+                title,
+                featureType,
+                status,
+                priority,
+                version,
+                releaseDate,
+                progress,
+                description,
+                team
+            });
+            
+            showToast('Release scheduled successfully!');
+            
+            // Reset form
+            document.getElementById('releaseForm').reset();
+            document.getElementById('progressValue').textContent = '0%';
+            
+            // Close modal
+            document.getElementById('addReleaseModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Refresh releases display
+            renderReleases();
+        });
+        
+        // Edit release modal
+        document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('cancelEditRelease').addEventListener('click', closeEditModal);
+        document.getElementById('updateRelease').addEventListener('click', updateRelease);
+        
+        // Release details modal
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        
+        // Calendar navigation
+        document.getElementById('prevMonth').addEventListener('click', function() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendarView();
+        });
+        
+        document.getElementById('nextMonth').addEventListener('click', function() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendarView();
+        });
+        
+        document.getElementById('todayBtn').addEventListener('click', function() {
+            const today = new Date();
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendarView();
+        });
+        
+        // Refresh releases
+        document.getElementById('refreshReleases').addEventListener('click', function() {
+            renderReleases();
+            showToast('Releases refreshed!');
+        });
+        
+        // Add first release button
+        document.getElementById('addFirstRelease').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        // Quick actions
+        document.getElementById('quickPlan').addEventListener('click', function() {
+            document.getElementById('addReleaseModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        document.getElementById('quickReport').addEventListener('click', function() {
+            showToast('Report generation feature coming soon!');
+        });
+        
+        document.getElementById('quickExport').addEventListener('click', function() {
+            showToast('Export feature coming soon!');
+        });
+        
+        // Search functionality
+        document.getElementById('dashboardSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const releases = getReleases();
+            
+            const filteredReleases = releases.filter(release => 
+                release.title.toLowerCase().includes(searchTerm) || 
+                release.description.toLowerCase().includes(searchTerm) ||
+                release.id.toLowerCase().includes(searchTerm) ||
+                release.version.toLowerCase().includes(searchTerm)
+            );
+            
+            // Render filtered releases based on current view
+            switch (currentView) {
+                case 'grid':
+                    renderGridReleases(filteredReleases);
+                    break;
+                case 'list':
+                    renderListReleases(filteredReleases);
+                    break;
+                case 'timeline':
+                    renderTimelineReleases(filteredReleases);
+                    break;
+                case 'calendar':
+                    // Calendar view doesn't support search, so we'll just show a message
+                    if (searchTerm) {
+                        document.getElementById('calendarGrid').innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><h3>Search not available in calendar view</h3><p>Switch to grid, list, or timeline view to search releases.</p></div>';
+                    } else {
+                        renderCalendarView();
+                    }
+                    break;
+            }
+        });
+    });
+
+    // Hapus inisialisasi data sample otomatis
+    // Data akan diambil dari localStorage yang sudah ada
+</script>
+</body>
+</html>
